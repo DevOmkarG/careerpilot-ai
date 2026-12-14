@@ -27,4 +27,5 @@ export function SkeletonCard({ lines = 3, className = "" }) {
   );
 }
 
+export const LoadingSkeleton = Skeleton;
 export default Skeleton;

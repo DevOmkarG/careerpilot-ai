@@ -14,7 +14,7 @@ export { default as Rupee } from "./Rupee";
 export { default as ScoreRing } from "./ScoreRing";
 export { default as SectionHeader } from "./SectionHeader";
 export { default as SectionTitle } from "./SectionTitle";
-export { Skeleton, SkeletonCard } from "./Skeleton";
+export { LoadingSkeleton, Skeleton, SkeletonCard } from "./Skeleton";
 export { default as StatCard } from "./StatCard";
 export { default as Table } from "./Table";
 export { default as Tabs } from "./Tabs";

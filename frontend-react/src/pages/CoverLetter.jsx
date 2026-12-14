@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Copy, Download, FileText, RefreshCw } from "lucide-react";
-import WorkspaceLayout from "../components/layout/WorkspaceLayout";
+import DashboardLayout from "../components/layout/DashboardLayout";
 import { generateCoverLetter } from "../services/api";
 import {
   Alert,
@@ -10,8 +10,18 @@ import {
   Field,
   Input,
   PageTitle,
+  Skeleton,
   Textarea,
 } from "../components/ui";
+
+function readStoredSummary() {
+  try {
+    const raw = localStorage.getItem("resumeAnalysis");
+    return raw ? JSON.parse(raw)?.summary || "" : "";
+  } catch {
+    return "";
+  }
+}
 
 export default function CoverLetter() {
   const [company, setCompany] = useState("");
@@ -19,7 +29,7 @@ export default function CoverLetter() {
   const [jobDescription, setJobDescription] = useState("");
   const [coverLetter, setCoverLetter] = useState("");
   const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState(null); // { tone, text }
+  const [status, setStatus] = useState(null);
 
   async function handleGenerate() {
     if (!jobDescription.trim()) {
@@ -35,10 +45,12 @@ export default function CoverLetter() {
         company,
         role,
         job_description: jobDescription,
+        summary: readStoredSummary(),
       });
-      setCoverLetter(res.cover_letter);
+      const letter = res?.data?.cover_letter ?? res?.cover_letter ?? "";
+      setCoverLetter(letter);
     } catch (err) {
-      console.log(err);
+      console.error(err);
       setStatus({ tone: "error", text: "Generation failed. Please try again." });
     }
     setLoading(false);
@@ -63,13 +75,13 @@ export default function CoverLetter() {
   }
 
   return (
-    <WorkspaceLayout>
+    <DashboardLayout>
       <div className="space-y-8">
         <PageTitle
-          badge="AI Cover Letter"
+          badge="Cover Letter"
           title={
             <>
-              Generate a tailored <em className="italic text-brand">cover letter.</em>
+              Write a tailored <em className="italic text-brand">cover letter.</em>
             </>
           }
           subtitle="Recruiter-ready cover letters aligned to the role and job description."
@@ -84,7 +96,7 @@ export default function CoverLetter() {
         <div className="grid gap-6 xl:grid-cols-2">
           <Card padding="lg">
             <Eyebrow>Role inputs</Eyebrow>
-            <h2 className="mt-1.5 mb-6 font-serif text-[28px] leading-tight text-ink">
+            <h2 className="mt-1.5 mb-6 font-serif text-[30px] leading-tight text-ink">
               Details
             </h2>
 
@@ -122,7 +134,7 @@ export default function CoverLetter() {
                 onClick={handleGenerate}
                 className="w-full"
               >
-                {loading ? "Generating…" : "Generate Cover Letter"}
+                {loading ? "Generating…" : "Generate cover letter"}
               </Button>
             </div>
           </Card>
@@ -131,8 +143,8 @@ export default function CoverLetter() {
             <div className="mb-5 flex items-center justify-between gap-4">
               <div>
                 <Eyebrow>Output</Eyebrow>
-                <h2 className="mt-1.5 font-serif text-[28px] leading-tight text-ink">
-                  Generated Letter
+                <h2 className="mt-1.5 font-serif text-[30px] leading-tight text-ink">
+                  Generated letter
                 </h2>
               </div>
               <div className="flex gap-2">
@@ -166,19 +178,29 @@ export default function CoverLetter() {
               </div>
             </div>
 
-            <div className="flex-1 min-h-[460px] overflow-y-auto whitespace-pre-wrap rounded-[14px] border border-line bg-paper p-6 text-[14.5px] leading-[1.7] text-ink-2">
-              {coverLetter ? (
+            <div className="flex-1 min-h-[460px] overflow-y-auto whitespace-pre-wrap rounded-[14px] border border-line bg-paper p-6 text-[14.5px] leading-[1.75] text-ink-2">
+              {loading ? (
+                <div className="space-y-3">
+                  <Skeleton className="h-4 w-2/5" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-4/5" />
+                  <Skeleton className="mt-4 h-4 w-full" />
+                  <Skeleton className="h-4 w-11/12" />
+                  <Skeleton className="h-4 w-3/4" />
+                </div>
+              ) : coverLetter ? (
                 coverLetter
               ) : (
                 <div className="flex h-full min-h-[380px] flex-col items-center justify-center text-center text-muted">
-                  <FileText size={40} className="text-muted/60" aria-hidden="true" />
-                  <p className="mt-4 text-[14.5px]">Your AI cover letter will appear here.</p>
+                  <FileText size={38} className="text-muted/60" aria-hidden="true" />
+                  <p className="mt-4 text-[14.5px]">Your tailored cover letter will appear here.</p>
                 </div>
               )}
             </div>
           </Card>
         </div>
       </div>
-    </WorkspaceLayout>
+    </DashboardLayout>
   );
 }

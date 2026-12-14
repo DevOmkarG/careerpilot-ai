@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { Clock3, Eye, Trash2, FileText } from "lucide-react";
-import WorkspaceLayout from "../components/layout/WorkspaceLayout";
+import DashboardLayout from "../components/layout/DashboardLayout";
+import { deleteHistory as deleteHistoryApi, getHistory } from "../services/api";
 import {
   Badge,
   Button,
@@ -12,6 +12,18 @@ import {
   Reveal,
   SkeletonCard,
 } from "../components/ui";
+import SkillChip from "../components/dashboard/SkillChip";
+
+function formatDate(iso) {
+  if (!iso) return "Unknown date";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(d);
+}
 
 export default function History() {
   const [history, setHistory] = useState([]);
@@ -20,10 +32,10 @@ export default function History() {
 
   async function loadHistory() {
     try {
-      const res = await axios.get("https://careerpilot-ai-skk5.onrender.com/history");
-      setHistory(res.data);
+      const res = await getHistory();
+      setHistory(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
     setLoading(false);
   }
@@ -32,10 +44,10 @@ export default function History() {
     let active = true;
     async function fetchInitial() {
       try {
-        const res = await axios.get("https://careerpilot-ai-skk5.onrender.com/history");
-        if (active) setHistory(res.data);
+        const res = await getHistory();
+        if (active) setHistory(Array.isArray(res.data) ? res.data : []);
       } catch (err) {
-        console.log(err);
+        console.error(err);
       }
       if (active) setLoading(false);
     }
@@ -46,19 +58,19 @@ export default function History() {
   }, []);
 
   async function deleteResume(id) {
-    if (!window.confirm("Delete this resume?")) return;
-    await axios.delete(`https://careerpilot-ai-skk5.onrender.com/history/${id}`);
+    if (!window.confirm("Delete this resume analysis?")) return;
+    await deleteHistoryApi(id);
     loadHistory();
   }
 
   return (
-    <WorkspaceLayout>
+    <DashboardLayout>
       <div className="space-y-8">
         <PageTitle
           badge="Archive"
           title={
             <>
-              Resume <em className="italic text-brand">History.</em>
+              Resume <em className="italic text-brand">history.</em>
             </>
           }
           subtitle="Previously analyzed resumes and their ATS scores."
@@ -90,16 +102,16 @@ export default function History() {
                 <Card className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div className="min-w-0">
                     <h2 className="truncate font-serif text-[26px] leading-tight text-ink">
-                      {item.filename}
+                      {item.filename || "Untitled resume"}
                     </h2>
                     <div className="mt-3 flex flex-wrap items-center gap-3">
-                      <Badge variant="blue">ATS: {item.ats_score}%</Badge>
+                      <Badge variant="blue">ATS: {item.ats_score ?? 0}%</Badge>
                       <Badge variant="neutral">
                         Skills: {item.skills_detected?.length ?? 0}
                       </Badge>
                       <span className="inline-flex items-center gap-1.5 text-[12.5px] text-muted">
                         <Clock3 size={13} aria-hidden="true" />
-                        {item.created_at}
+                        {formatDate(item.created_at)}
                       </span>
                     </div>
                   </div>
@@ -133,12 +145,12 @@ export default function History() {
         open={Boolean(selected)}
         onClose={() => setSelected(null)}
         title={selected?.filename}
-        description={selected?.created_at}
+        description={formatDate(selected?.created_at)}
       >
         {selected && (
           <div className="space-y-5">
             <div className="flex flex-wrap gap-2.5">
-              <Badge variant="blue">ATS Score: {selected.ats_score}%</Badge>
+              <Badge variant="blue">ATS Score: {selected.ats_score ?? 0}%</Badge>
               <Badge variant="green">
                 Skills Detected: {selected.skills_detected?.length ?? 0}
               </Badge>
@@ -148,14 +160,24 @@ export default function History() {
             )}
             {selected.skills_detected?.length > 0 && (
               <div>
-                <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
-                  Skills
+                <p className="mb-2.5 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                  Skills found
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {selected.skills_detected.map((skill, idx) => (
-                    <Badge key={idx} variant="surface" size="sm">
-                      {skill}
-                    </Badge>
+                    <SkillChip key={idx} label={skill} variant="found" />
+                  ))}
+                </div>
+              </div>
+            )}
+            {selected.missing_skills?.length > 0 && (
+              <div>
+                <p className="mb-2.5 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                  Skill gaps
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {selected.missing_skills.map((skill, idx) => (
+                    <SkillChip key={idx} label={skill} variant="missing" />
                   ))}
                 </div>
               </div>
@@ -163,6 +185,6 @@ export default function History() {
           </div>
         )}
       </Modal>
-    </WorkspaceLayout>
+    </DashboardLayout>
   );
 }
