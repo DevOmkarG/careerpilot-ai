@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Compass, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { signupUser } from "../services/api";
+import { Alert, Button, Card, Eyebrow, Field, Input, Logo } from "../components/ui";
 
 const perks = [
   "3 free resume analyses",
@@ -13,19 +14,14 @@ export default function Signup() {
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState(null);
 
   const [form, setForm] = useState({
-  name: "",
-  email: "",
-  password: "",
-  college_code: "",
-});
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+    name: "",
+    email: "",
+    password: "",
+    college_code: "",
+  });
 
   const handleChange = (e) => {
     setForm({
@@ -34,9 +30,9 @@ export default function Signup() {
     });
   };
 
-  const showToast = (msg) => {
-    setToast(msg);
-    setTimeout(() => setToast(""), 2500);
+  const showToast = (text, tone = "info") => {
+    setToast({ text, tone });
+    setTimeout(() => setToast(null), 3000);
   };
 
   const handleSubmit = async (e) => {
@@ -48,123 +44,132 @@ export default function Signup() {
       console.log("SIGNUP RESPONSE:", res);
 
       if (!res.success) {
-        showToast(res.message || "Signup failed");
+        showToast(res.message || "Signup failed", "error");
         return;
       }
 
-      showToast("Account created");
+      showToast("Account created", "success");
       setTimeout(() => navigate("/login"), 800);
     } catch (err) {
       console.log(err);
-      showToast("Something went wrong");
+      showToast("Something went wrong", "error");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-6 bg-slate-50 [font-family:'Inter',sans-serif]">
-
-      {toast && (
-        <div className="fixed top-8 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-5 py-3 rounded-xl shadow-lg z-50">
-          {toast}
-        </div>
-      )}
-
-      <div
-        className={`w-full max-w-md transition-all duration-500 ${
-          mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-        }`}
-      >
-        <div className="mb-8 flex flex-col items-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600">
-            <Compass size={22} className="text-white" />
-          </div>
-          <h1 className="mt-4 text-2xl font-bold text-slate-900 [font-family:'Sora',sans-serif]">
-            Create your account
+    <div className="flex min-h-screen flex-col justify-center bg-paper px-5 py-12 font-sans text-ink">
+      <div className="mx-auto w-full max-w-[460px]">
+        <div className="mb-8 flex flex-col items-center text-center">
+          <Link to="/" aria-label="Back to CareerPilot home">
+            <Logo />
+          </Link>
+          <Eyebrow className="mt-7">Get started</Eyebrow>
+          <h1 className="mt-2 font-serif text-[44px] leading-[1.04] tracking-[-0.02em] text-ink">
+            Create your <em className="italic text-brand">account.</em>
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">Join CareerPilot — free to start</p>
+          <p className="mt-2 text-[15px] text-ink-2">Join CareerPilot — free to start</p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-          <div className="mb-6 flex flex-wrap gap-x-5 gap-y-2">
+        <Card padding="lg">
+          <div className="mb-6 flex flex-wrap gap-x-4 gap-y-2 border-b border-line pb-5">
             {perks.map((p) => (
-              <span key={p} className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                <Check size={13} className="text-teal-600" />
+              <span
+                key={p}
+                className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ink-2"
+              >
+                <Check size={13} className="text-green" aria-hidden="true" />
                 {p}
               </span>
             ))}
           </div>
 
+          {toast && (
+            <Alert tone={toast.tone} className="mb-5">
+              {toast.text}
+            </Alert>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">Full name</label>
-              <input
+            <Field label="Full name" htmlFor="signup-name">
+              <Input
+                id="signup-name"
                 type="text"
                 name="name"
-                placeholder="Ritesh Deshmukh"
+                placeholder="Riya Kulkarni"
                 value={form.name}
                 onChange={handleChange}
                 required
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:bg-white"
               />
-            </div>
+            </Field>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">Email</label>
-              <input
+            <Field label="Email" htmlFor="signup-email">
+              <Input
+                id="signup-email"
                 type="email"
                 name="email"
                 placeholder="you@example.com"
                 value={form.email}
                 onChange={handleChange}
                 required
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:bg-white"
               />
-            </div>
+            </Field>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">Password</label>
-              <input
+            <Field label="Password" htmlFor="signup-password">
+              <Input
+                id="signup-password"
                 type="password"
                 name="password"
                 placeholder="••••••••"
                 value={form.password}
                 onChange={handleChange}
                 required
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:bg-white"
               />
-            </div>
-            <input
-  type="text"
-  name="college_code"
-  placeholder="College Code (optional)"
-  value={form.college_code}
-  onChange={handleChange}
-  className="w-full bg-[#0b1220]/70 rounded-xl px-5 py-4 border border-white/10 text-white outline-none focus:border-blue-500 transition"
-/>
+            </Field>
 
-            <button
+            <Field
+              label="College code (optional)"
+              htmlFor="signup-college"
+              hint="Enter your placement cell code if your campus uses CareerPilot."
+            >
+              <Input
+                id="signup-college"
+                type="text"
+                name="college_code"
+                placeholder="e.g. ICEEM2026"
+                value={form.college_code}
+                onChange={handleChange}
+                className="font-mono"
+              />
+            </Field>
+
+            <Button
+              type="submit"
+              variant="blue"
+              arrow={!loading}
               disabled={loading}
-              className="w-full rounded-xl bg-blue-600 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
+              className="mt-2 w-full"
             >
               {loading ? "Creating account…" : "Create free account"}
-            </button>
+            </Button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-500">
-            Already have an account?{" "}
-            <Link to="/login" className="font-semibold text-blue-600 hover:text-blue-700">
-              Log in
-            </Link>
-          </p>
-          <p className="text-center text-gray-500 mt-4 text-sm">
-  Placement officer?{" "}
-  <Link to="/officer-signup" className="text-blue-400 hover:underline">
-    Register your college
-  </Link>
-</p>
-        </div>
+          <div className="mt-6 space-y-2 border-t border-line pt-5 text-center text-[14px] text-ink-2">
+            <p>
+              Already have an account?{" "}
+              <Link to="/login" className="font-medium text-blue-ink hover:underline">
+                Log in
+              </Link>
+            </p>
+            <p className="text-[13px] text-muted">
+              Placement officer?{" "}
+              <Link to="/officer-signup" className="font-medium text-blue-ink hover:underline">
+                Register your college
+              </Link>
+            </p>
+          </div>
+        </Card>
       </div>
     </div>
   );

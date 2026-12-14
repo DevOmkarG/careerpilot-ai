@@ -30,11 +30,7 @@ export default function ScoreRing({
   const [offset, setOffset] = useState(reduced ? targetOffset : circumference);
 
   useEffect(() => {
-    if (reduced) {
-      setDisplay(clamped);
-      setOffset(targetOffset);
-      return;
-    }
+    if (reduced) return;
 
     let rafId = 0;
     const duration = 1200;
@@ -60,6 +56,8 @@ export default function ScoreRing({
   }, [clamped, targetOffset, delayMs, reduced]);
 
   const stroke = COLORS[color] || color;
+  const shownDisplay = reduced ? clamped : display;
+  const shownOffset = reduced ? targetOffset : offset;
 
   return (
     <div className={`inline-flex flex-col items-center ${className}`}>
@@ -91,7 +89,7 @@ export default function ScoreRing({
             strokeWidth={strokeWidth}
             strokeLinecap="round"
             strokeDasharray={circumference}
-            strokeDashoffset={offset}
+            strokeDashoffset={shownOffset}
             style={{
               transition: reduced
                 ? "none"
@@ -104,7 +102,7 @@ export default function ScoreRing({
             className="font-serif leading-none tracking-[-0.02em] text-ink tabular-nums"
             style={{ fontSize: Math.round(size * 0.36) }}
           >
-            {display}
+            {shownDisplay}
             {suffix && <span className="text-[0.55em] text-muted">{suffix}</span>}
           </span>
         </div>

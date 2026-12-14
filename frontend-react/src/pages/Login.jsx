@@ -1,24 +1,20 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Compass, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { loginUser } from "../services/api";
+import { Alert, Button, Card, Eyebrow, Field, Input, Logo } from "../components/ui";
 
 export default function Login() {
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState(null); // { tone, text }
 
   const [form, setForm] = useState({
     email: "",
     password: "",
   });
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const handleChange = (e) => {
     setForm({
@@ -27,9 +23,9 @@ export default function Login() {
     });
   };
 
-  const showToast = (msg) => {
-    setToast(msg);
-    setTimeout(() => setToast(""), 2500);
+  const showToast = (text, tone = "info") => {
+    setToast({ text, tone });
+    setTimeout(() => setToast(null), 3000);
   };
 
   const handleSubmit = async (e) => {
@@ -43,97 +39,96 @@ export default function Login() {
         localStorage.setItem("token", res.token);
         localStorage.setItem("name", res.name);
         localStorage.setItem("role", res.role);
-        showToast("Welcome back");
+        showToast("Welcome back", "success");
         setTimeout(() => {
-  navigate(res.role === "placement_officer" ? "/officer-dashboard" : "/upload");
-}, 500);
+          navigate(res.role === "placement_officer" ? "/officer-dashboard" : "/upload");
+        }, 500);
       } else {
-        showToast(res.message || "Login failed");
+        showToast(res.message || "Login failed", "error");
       }
     } catch (err) {
       console.log(err);
-      showToast("Something went wrong");
+      showToast("Something went wrong", "error");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-6 bg-slate-50 [font-family:'Inter',sans-serif]">
-
-      {toast && (
-        <div className="fixed top-8 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-5 py-3 rounded-xl shadow-lg z-50">
-          {toast}
-        </div>
-      )}
-
-      <div
-        className={`w-full max-w-md transition-all duration-500 ${
-          mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-        }`}
-      >
-        <div className="mb-8 flex flex-col items-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600">
-            <Compass size={22} className="text-white" />
-          </div>
-          <h1 className="mt-4 text-2xl font-bold text-slate-900 [font-family:'Sora',sans-serif]">
-            Welcome back
+    <div className="flex min-h-screen flex-col justify-center bg-paper px-5 py-12 font-sans text-ink">
+      <div className="mx-auto w-full max-w-[440px]">
+        <div className="mb-8 flex flex-col items-center text-center">
+          <Link to="/" aria-label="Back to CareerPilot home">
+            <Logo />
+          </Link>
+          <Eyebrow className="mt-7">Sign in</Eyebrow>
+          <h1 className="mt-2 font-serif text-[44px] leading-[1.04] tracking-[-0.02em] text-ink">
+            Welcome <em className="italic text-brand">back.</em>
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">Log in to CareerPilot</p>
+          <p className="mt-2 text-[15px] text-ink-2">Log in to your CareerPilot workspace</p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <Card padding="lg">
+          {toast && (
+            <Alert tone={toast.tone} className="mb-5">
+              {toast.text}
+            </Alert>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">Email</label>
-              <input
+            <Field label="Email" htmlFor="login-email">
+              <Input
+                id="login-email"
                 type="email"
                 name="email"
                 placeholder="you@example.com"
                 value={form.email}
                 onChange={handleChange}
                 required
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:bg-white"
               />
-            </div>
+            </Field>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">Password</label>
+            <Field label="Password" htmlFor="login-password">
               <div className="relative">
-                <input
+                <Input
+                  id="login-password"
                   type={showPassword ? "text" : "password"}
                   name="password"
                   placeholder="••••••••"
                   value={form.password}
                   onChange={handleChange}
                   required
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pr-11 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:bg-white"
+                  className="pr-12"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-muted transition-colors hover:bg-paper-2 hover:text-ink cursor-pointer"
                 >
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
               </div>
-            </div>
+            </Field>
 
-            <button
+            <Button
+              type="submit"
+              variant="blue"
+              arrow={!loading}
               disabled={loading}
-              className="w-full rounded-xl bg-blue-600 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
+              className="mt-2 w-full"
             >
               {loading ? "Signing in…" : "Log in"}
-            </button>
+            </Button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-500">
-            Don't have an account?{" "}
-            <Link to="/signup" className="font-semibold text-blue-600 hover:text-blue-700">
-              Sign up
+          <p className="mt-6 border-t border-line pt-5 text-center text-[14px] text-ink-2">
+            Don&apos;t have an account?{" "}
+            <Link to="/signup" className="font-medium text-blue-ink hover:underline">
+              Sign up free
             </Link>
           </p>
-        </div>
+        </Card>
       </div>
     </div>
   );

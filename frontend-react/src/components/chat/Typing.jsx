@@ -1,17 +1,9 @@
 export default function Typing() {
-
   return (
-
-    <div className="flex gap-2 p-4">
-
-      <div className="w-3 h-3 rounded-full bg-blue-400 animate-bounce"></div>
-
-      <div className="w-3 h-3 rounded-full bg-blue-400 animate-bounce delay-150"></div>
-
-      <div className="w-3 h-3 rounded-full bg-blue-400 animate-bounce delay-300"></div>
-
+    <div className="flex gap-1.5 p-3">
+      <span className="h-2 w-2 rounded-full bg-brand animate-bounce" />
+      <span className="h-2 w-2 rounded-full bg-brand animate-bounce [animation-delay:150ms]" />
+      <span className="h-2 w-2 rounded-full bg-brand animate-bounce [animation-delay:300ms]" />
     </div>
-
   );
-
 }

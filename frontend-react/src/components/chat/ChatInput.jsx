@@ -1,49 +1,25 @@
 import { useState } from "react";
+import { Button, Input } from "../ui";
 
 export default function ChatInput({ onSend }) {
-
   const [text, setText] = useState("");
 
   function submit() {
-
     if (!text.trim()) return;
-
     onSend(text);
-
     setText("");
-
   }
 
   return (
-
-    <div className="flex gap-3">
-
-      <input
-
+    <div className="flex gap-2.5">
+      <Input
         value={text}
-
-        onChange={(e)=>setText(e.target.value)}
-
-        placeholder="Ask CareerPilot AI..."
-
-        className="flex-1 rounded-xl bg-[#111827] p-4 outline-none"
-
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Ask CareerPilot AI…"
       />
-
-      <button
-
-        onClick={submit}
-
-        className="bg-blue-600 px-6 rounded-xl"
-
-      >
-
+      <Button variant="blue" onClick={submit}>
         Send
-
-      </button>
-
+      </Button>
     </div>
-
   );
-
 }

@@ -1,36 +1,21 @@
-import {
-CheckCircle,
-AlertTriangle,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle } from "lucide-react";
+import { Card } from "./ui";
 
-export default function InterviewCard({
-  status = "",
-}) {
+export default function InterviewCard({ status = "" }) {
+  const ready = status.toLowerCase().includes("ready");
 
-const ready =
-status
-.toLowerCase()
-.includes("ready");
+  return (
+    <Card className="flex h-full flex-col justify-between">
+      <div
+        className={`flex items-center gap-2 text-[13px] font-medium ${
+          ready ? "text-green" : "text-amber"
+        }`}
+      >
+        {ready ? <CheckCircle size={17} /> : <AlertTriangle size={17} />}
+        <span>Interview Status</span>
+      </div>
 
-return(
-
-<div className="rounded-3xl bg-[#111827] border border-white/10 p-6 h-full flex flex-col justify-between">
-
-  <div className="flex items-center gap-2 text-yellow-400">
-    <AlertTriangle size={18}/>
-    <span className="text-sm">Interview Status</span>
-  </div>
-
-  <div className="mt-6">
-
-    <h2 className="text-3xl font-bold">
-
-      {status}
-
-    </h2>
-
-  </div>
-
-</div>
-)
+      <h2 className="mt-6 font-serif text-[32px] leading-tight text-ink">{status}</h2>
+    </Card>
+  );
 }

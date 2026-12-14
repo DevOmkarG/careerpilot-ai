@@ -1,25 +1,13 @@
-export default function SummaryCard({
-summary="",
-}){
+import { Card, Eyebrow } from "./ui";
 
-return(
-
-<div className="rounded-3xl bg-[#111827] border border-white/10 p-8">
-
-<h2 className="text-2xl font-black mb-6">
-
-Professional Summary
-
-</h2>
-
-<p className="text-gray-300 leading-8 whitespace-pre-wrap">
-
-{summary}
-
-</p>
-
-</div>
-
-);
-
+export default function SummaryCard({ summary = "" }) {
+  return (
+    <Card padding="lg">
+      <Eyebrow>AI summary</Eyebrow>
+      <h2 className="mt-1.5 mb-5 font-serif text-[30px] leading-tight text-ink">
+        Professional Summary
+      </h2>
+      <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink-2">{summary}</p>
+    </Card>
+  );
 }

@@ -1,21 +1,33 @@
 import { useState } from "react";
-import WorkspaceLayout from "../components/layout/WorkspaceLayout";
-import AIChat from "../components/chat/AIChat";
-import { Search, Briefcase, Sparkles } from "lucide-react";
 import axios from "axios";
+import { Briefcase, Search, Sparkles } from "lucide-react";
+import WorkspaceLayout from "../components/layout/WorkspaceLayout";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Eyebrow,
+  Field,
+  PageTitle,
+  ScoreRing,
+  Textarea,
+} from "../components/ui";
 
 export default function JobMatcher() {
   const [resume, setResume] = useState("");
   const [jobDescription, setJobDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
 
   async function handleMatch() {
-    if (!resume || !jobDescription) {
-      alert("Fill all fields");
+    if (!resume.trim() || !jobDescription.trim()) {
+      setError("Please paste both your resume and the job description.");
       return;
     }
 
+    setError("");
     setLoading(true);
     try {
       const res = await axios.post("https://careerpilot-ai-skk5.onrender.com/job-match", {
@@ -25,6 +37,7 @@ export default function JobMatcher() {
       setResult(res.data);
     } catch (err) {
       console.log(err);
+      setError("Unable to match right now. Please try again.");
     }
     setLoading(false);
   }
@@ -32,76 +45,111 @@ export default function JobMatcher() {
   return (
     <WorkspaceLayout>
       <div className="space-y-8">
+        <PageTitle
+          badge="AI Job Matcher"
+          title={
+            <>
+              Resume vs <em className="italic text-brand">job description.</em>
+            </>
+          }
+          subtitle="Compare your resume text directly against a target role to spot missing keywords and fit."
+        />
+
+        {error && (
+          <Alert tone="error" onDismiss={() => setError("")}>
+            {error}
+          </Alert>
+        )}
+
+        <div className="grid gap-6 xl:grid-cols-2">
+          <Card>
+            <Field label="Resume" htmlFor="matcher-resume">
+              <Textarea
+                id="matcher-resume"
+                rows={13}
+                value={resume}
+                onChange={(e) => setResume(e.target.value)}
+                placeholder="Paste your resume text…"
+              />
+            </Field>
+          </Card>
+
+          <Card>
+            <Field label="Job Description" htmlFor="matcher-jd">
+              <Textarea
+                id="matcher-jd"
+                rows={13}
+                value={jobDescription}
+                onChange={(e) => setJobDescription(e.target.value)}
+                placeholder="Paste the job description…"
+              />
+            </Field>
+          </Card>
+        </div>
+
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-700">
-            <Sparkles size={14} />
-            AI Job Matcher
-          </div>
-          <h1 className="text-4xl font-bold text-slate-900 [font-family:'Sora',sans-serif] mt-5">
-            Resume vs job description
-          </h1>
+          <Button
+            variant="blue"
+            size="lg"
+            arrow={!loading}
+            disabled={loading}
+            icon={<Search size={16} />}
+            onClick={handleMatch}
+          >
+            {loading ? "Matching…" : "Match Resume"}
+          </Button>
         </div>
-
-        <div className="grid xl:grid-cols-2 gap-6">
-          <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-8">
-            <h2 className="text-lg font-bold text-slate-800 mb-5">Resume</h2>
-            <textarea
-              rows={14}
-              value={resume}
-              onChange={(e) => setResume(e.target.value)}
-              className="w-full rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm outline-none resize-none focus:border-blue-400 focus:bg-white transition"
-              placeholder="Paste resume..."
-            />
-          </div>
-
-          <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-8">
-            <h2 className="text-lg font-bold text-slate-800 mb-5">Job Description</h2>
-            <textarea
-              rows={14}
-              value={jobDescription}
-              onChange={(e) => setJobDescription(e.target.value)}
-              className="w-full rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm outline-none resize-none focus:border-blue-400 focus:bg-white transition"
-              placeholder="Paste job description..."
-            />
-          </div>
-        </div>
-
-        <button
-          onClick={handleMatch}
-          className="rounded-xl px-8 py-3.5 bg-blue-600 text-white font-semibold transition hover:bg-blue-700"
-        >
-          {loading ? "Matching..." : "Match Resume"}
-        </button>
 
         {result && (
-          <div className="grid md:grid-cols-3 gap-5">
-            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-7">
-              <Search className="text-blue-600" size={22} />
-              <h2 className="text-4xl font-bold text-slate-900 mt-5 [font-family:'Sora',sans-serif]">
-                {result.match_score}%
+          <div className="grid gap-5 md:grid-cols-3">
+            <Card className="flex flex-col items-center justify-center text-center">
+              <ScoreRing
+                value={result.match_score ?? 0}
+                suffix="%"
+                label="Match Score"
+                color="blue"
+                size={120}
+              />
+            </Card>
+
+            <Card>
+              <div className="flex items-center gap-2.5">
+                <Briefcase className="text-brand" size={18} aria-hidden="true" />
+                <Eyebrow>Skill gaps</Eyebrow>
+              </div>
+              <h2 className="mt-2 font-serif text-[26px] leading-tight text-ink">
+                Missing Skills
               </h2>
-              <p className="text-slate-500 mt-2 text-sm">Match Score</p>
-            </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {result.missing_skills?.length ? (
+                  result.missing_skills.map((s, i) => (
+                    <Badge key={i} variant="missing">
+                      + {s}
+                    </Badge>
+                  ))
+                ) : (
+                  <p className="text-[14px] text-green">No missing skills found.</p>
+                )}
+              </div>
+            </Card>
 
-            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-7">
-              <Briefcase className="text-red-500" size={22} />
-              <h2 className="text-lg font-bold text-slate-800 mt-4">Missing Skills</h2>
-              <ul className="mt-4 space-y-2 text-sm text-slate-600">
-                {result.missing_skills.map((s, i) => (
-                  <li key={i}>• {s}</li>
+            <Card>
+              <div className="flex items-center gap-2.5">
+                <Sparkles className="text-amber" size={18} aria-hidden="true" />
+                <Eyebrow>Next steps</Eyebrow>
+              </div>
+              <h2 className="mt-2 font-serif text-[26px] leading-tight text-ink">
+                AI Suggestions
+              </h2>
+              <ul className="mt-4 space-y-2.5 text-[14px] leading-relaxed text-ink-2">
+                {result.suggestions?.map((s, i) => (
+                  <li key={i} className="flex items-start gap-2.5">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber" />
+                    <span>{s}</span>
+                  </li>
                 ))}
               </ul>
-            </div>
-
-            <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-7">
-              <Sparkles className="text-amber-500" size={22} />
-              <h2 className="text-lg font-bold text-slate-800 mt-4">AI Suggestions</h2>
-              <ul className="mt-4 space-y-2 text-sm text-slate-600">
-                {result.suggestions.map((s, i) => (
-                  <li key={i}>• {s}</li>
-                ))}
-              </ul>
-            </div>
+            </Card>
           </div>
         )}
       </div>

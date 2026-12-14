@@ -1,16 +1,10 @@
-export default function InfoCard({
-  title,
-  children,
-}) {
+import { Card } from "./ui";
+
+export default function InfoCard({ title, children }) {
   return (
-    <div className="bg-white/5 border border-white/10 rounded-3xl p-8 backdrop-blur-xl shadow-xl">
-
-      <h2 className="text-2xl font-bold mb-6">
-        {title}
-      </h2>
-
+    <Card padding="lg">
+      <h2 className="mb-5 font-serif text-[30px] leading-tight text-ink">{title}</h2>
       {children}
-
-    </div>
+    </Card>
   );
 }

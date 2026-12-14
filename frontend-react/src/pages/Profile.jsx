@@ -1,14 +1,6 @@
 import WorkspaceLayout from "../components/layout/WorkspaceLayout";
-import AIChat from "../components/chat/AIChat";
-import {
-  User,
-  Mail,
-  Briefcase,
-  Award,
-  FileText,
-  Sparkles,
-  Edit,
-} from "lucide-react";
+import { Award, Briefcase, Edit, FileText, Mail, Sparkles, User } from "lucide-react";
+import { Badge, Button, Card, Eyebrow, PageTitle, StatCard } from "../components/ui";
 
 export default function Profile() {
   const name = localStorage.getItem("name") || "Guest User";
@@ -16,90 +8,92 @@ export default function Profile() {
   return (
     <WorkspaceLayout>
       <div className="space-y-8">
-        {/* Header */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-9">
-          <div className="flex justify-between items-center flex-wrap gap-6">
-            <div className="flex items-center gap-6">
-              <div className="w-20 h-20 rounded-full bg-blue-600 flex items-center justify-center text-white">
-                <User size={36} />
+        <PageTitle
+          badge="Account"
+          title={
+            <>
+              Your <em className="italic text-brand">Profile.</em>
+            </>
+          }
+          subtitle="Manage your personal information and track overall progress."
+        />
+
+        {/* Header Card */}
+        <Card padding="lg">
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            <div className="flex items-center gap-5">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+                <User size={28} aria-hidden="true" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-slate-900 [font-family:'Sora',sans-serif]">
-                  {name}
-                </h1>
-                <p className="text-slate-500 mt-1.5">CareerPilot Member</p>
+                <h2 className="font-serif text-[32px] leading-tight text-ink">{name}</h2>
+                <p className="mt-1 text-[14px] text-muted">CareerPilot Member</p>
               </div>
             </div>
-            <button className="px-6 py-3 rounded-xl bg-blue-600 text-white font-semibold flex items-center gap-2 hover:bg-blue-700 transition">
-              <Edit size={17} />
+            <Button variant="line" icon={<Edit size={16} />}>
               Edit Profile
-            </button>
+            </Button>
           </div>
-        </div>
+        </Card>
 
         {/* Stats */}
-        <div className="grid md:grid-cols-4 gap-5">
-          {[
-            { icon: Award, value: "12", label: "Resume Analyses", color: "text-blue-600", bg: "bg-blue-50" },
-            { icon: Sparkles, value: "91%", label: "Best ATS Score", color: "text-teal-600", bg: "bg-teal-50" },
-            { icon: Briefcase, value: "18", label: "Skills Identified", color: "text-amber-600", bg: "bg-amber-50" },
-            { icon: FileText, value: "7", label: "Career Matches", color: "text-slate-600", bg: "bg-slate-100" },
-          ].map((s) => {
-            const Icon = s.icon;
-            return (
-              <div key={s.label} className="rounded-2xl bg-white border border-slate-200 shadow-sm p-7">
-                <div className={`inline-flex h-10 w-10 items-center justify-center rounded-lg ${s.bg}`}>
-                  <Icon className={s.color} size={19} />
-                </div>
-                <h2 className="text-3xl font-bold text-slate-900 mt-5 [font-family:'Sora',sans-serif]">
-                  {s.value}
-                </h2>
-                <p className="text-slate-500 mt-1.5 text-sm">{s.label}</p>
-              </div>
-            );
-          })}
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard icon={<Award size={18} />} title="Resume Analyses" value="12" />
+          <StatCard icon={<Sparkles size={18} />} title="Best ATS Score" value="91%" />
+          <StatCard icon={<Briefcase size={18} />} title="Skills Identified" value="18" />
+          <StatCard icon={<FileText size={18} />} title="Career Matches" value="7" />
         </div>
 
         {/* Personal Info */}
-        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-9">
-          <h2 className="text-2xl font-bold text-slate-900 mb-8 [font-family:'Sora',sans-serif]">
+        <Card padding="lg">
+          <Eyebrow>Details</Eyebrow>
+          <h2 className="mt-1.5 font-serif text-[30px] leading-tight text-ink">
             Personal Information
           </h2>
-          <div className="grid md:grid-cols-2 gap-6">
+
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
             <div>
-              <label className="text-sm text-slate-500">Full Name</label>
-              <div className="mt-2 rounded-xl bg-slate-50 border border-slate-100 p-4 text-slate-800">
+              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                Full Name
+              </p>
+              <div className="mt-2 rounded-[12px] border border-line bg-paper px-4 py-3.5 text-[15px] text-ink">
                 {name}
               </div>
             </div>
             <div>
-              <label className="text-sm text-slate-500">Email</label>
-              <div className="mt-2 rounded-xl bg-slate-50 border border-slate-100 p-4 flex items-center gap-2.5 text-slate-800">
-                <Mail size={16} className="text-slate-400" />
-                user@email.com
+              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                Email
+              </p>
+              <div className="mt-2 flex items-center gap-2.5 rounded-[12px] border border-line bg-paper px-4 py-3.5 text-[15px] text-ink">
+                <Mail size={15} className="text-muted" aria-hidden="true" />
+                <span>user@email.com</span>
               </div>
             </div>
             <div>
-              <label className="text-sm text-slate-500">Current Role</label>
-              <div className="mt-2 rounded-xl bg-slate-50 border border-slate-100 p-4 text-slate-800">
+              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                Current Role
+              </p>
+              <div className="mt-2 rounded-[12px] border border-line bg-paper px-4 py-3.5 text-[15px] text-ink">
                 Software Developer
               </div>
             </div>
             <div>
-              <label className="text-sm text-slate-500">Experience</label>
-              <div className="mt-2 rounded-xl bg-slate-50 border border-slate-100 p-4 text-slate-800">
+              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                Experience
+              </p>
+              <div className="mt-2 rounded-[12px] border border-line bg-paper px-4 py-3.5 text-[15px] text-ink">
                 Fresher
               </div>
             </div>
           </div>
-        </div>
+        </Card>
 
         {/* Achievements */}
-        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-9">
-          <h2 className="text-2xl font-bold text-slate-900 mb-8 [font-family:'Sora',sans-serif]">
-            Achievements
-          </h2>
-          <div className="grid md:grid-cols-3 gap-5">
+        <Card padding="lg">
+          <Eyebrow>Milestones</Eyebrow>
+          <h2 className="mt-1.5 font-serif text-[30px] leading-tight text-ink">Achievements</h2>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
             {[
               "Uploaded 10+ Resumes",
               "Reached 90% ATS Score",
@@ -108,13 +102,21 @@ export default function Profile() {
               "Career Recommendations",
               "Professional Resume",
             ].map((item) => (
-              <div key={item} className="rounded-xl bg-blue-50 border border-blue-100 p-5">
-                <Award className="text-blue-600 mb-4" size={20} />
-                <h3 className="font-semibold text-slate-800 text-sm">{item}</h3>
+              <div
+                key={item}
+                className="flex items-center justify-between gap-3 rounded-[14px] border border-line bg-paper p-4"
+              >
+                <div className="flex items-center gap-3">
+                  <Award className="shrink-0 text-brand" size={18} aria-hidden="true" />
+                  <span className="text-[14px] font-medium text-ink">{item}</span>
+                </div>
+                <Badge variant="green" size="sm">
+                  Unlocked
+                </Badge>
               </div>
             ))}
           </div>
-        </div>
+        </Card>
       </div>
     </WorkspaceLayout>
   );

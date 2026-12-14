@@ -1,64 +1,27 @@
 import { BadgeCheck } from "lucide-react";
-import { motion } from "framer-motion";
+import { Card, Eyebrow } from "./ui";
 
-export default function StrengthCard({
-  strengths = [],
-}) {
+export default function StrengthCard({ strengths = [] }) {
   return (
-    <div className="rounded-3xl bg-[#111827] border border-white/10 p-8">
-
-      <div className="flex items-center gap-3 mb-8">
-
-        <BadgeCheck
-          className="text-green-400"
-        />
-
-        <h2 className="text-2xl font-black">
-
-          Strengths
-
-        </h2>
-
+    <Card padding="lg">
+      <div className="mb-6 flex items-center gap-3">
+        <BadgeCheck className="text-green" size={20} aria-hidden="true" />
+        <div>
+          <Eyebrow>Strong points</Eyebrow>
+          <h2 className="mt-1 font-serif text-[28px] leading-tight text-ink">Strengths</h2>
+        </div>
       </div>
 
-      <div className="space-y-5">
-
-        {
-
-          strengths.map((item,index)=>(
-
-            <motion.div
-
-              key={index}
-
-              initial={{
-                opacity:0,
-                x:-20,
-              }}
-
-              animate={{
-                opacity:1,
-                x:0,
-              }}
-
-              transition={{
-                delay:index*.08,
-              }}
-
-              className="rounded-2xl bg-green-500/10 border border-green-500/20 px-5 py-4"
-
-            >
-
-              {item}
-
-            </motion.div>
-
-          ))
-
-        }
-
+      <div className="space-y-3">
+        {strengths.map((item, index) => (
+          <div
+            key={index}
+            className="rounded-[12px] border border-green/25 bg-green/10 px-4 py-3 text-[14.5px] text-ink"
+          >
+            {item}
+          </div>
+        ))}
       </div>
-
-    </div>
+    </Card>
   );
 }

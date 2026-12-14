@@ -1,28 +1,12 @@
 import { Award } from "lucide-react";
+import { Card, Eyebrow } from "./ui";
 
-export default function ResumeLevelCard({
-  level = "Professional",
-}) {
+export default function ResumeLevelCard({ level = "Professional" }) {
   return (
-    <div className="rounded-3xl bg-[#111827] border border-white/10 p-8">
-
-      <Award
-        size={42}
-        className="text-cyan-400"
-      />
-
-      <p className="mt-6 text-gray-400">
-
-        Resume Level
-
-      </p>
-
-      <h2 className="mt-4 text-3xl font-black">
-
-        {level}
-
-      </h2>
-
-    </div>
+    <Card padding="lg">
+      <Award size={26} className="text-brand" aria-hidden="true" />
+      <Eyebrow className="mt-5">Resume Level</Eyebrow>
+      <h2 className="mt-2 font-serif text-[32px] leading-tight text-ink">{level}</h2>
+    </Card>
   );
 }

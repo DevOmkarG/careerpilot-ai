@@ -160,13 +160,7 @@ function MockInterviewCard() {
   const [showFeedback, setShowFeedback] = useState(Boolean(reduced));
 
   useEffect(() => {
-    if (reduced) {
-      setQuestion(INTERVIEW_Q);
-      setAnswer(INTERVIEW_A);
-      setShowFeedback(true);
-      setTypingAnswer(false);
-      return;
-    }
+    if (reduced) return;
 
     const node = cardRef.current;
     if (!node) return;
@@ -211,6 +205,11 @@ function MockInterviewCard() {
     };
   }, [reduced]);
 
+  const shownQuestion = reduced ? INTERVIEW_Q : question;
+  const shownAnswer = reduced ? INTERVIEW_A : answer;
+  const shownTyping = reduced ? false : typingAnswer;
+  const shownFeedback = reduced ? true : showFeedback;
+
   return (
     <div
       ref={cardRef}
@@ -228,35 +227,35 @@ function MockInterviewCard() {
       </div>
 
       <p className="mt-4 mb-3 min-h-[58px] font-serif text-[25px] leading-[1.15] tracking-[-0.01em] text-ink">
-        {question}
+        {shownQuestion}
       </p>
 
       <div
         className={`min-h-[96px] rounded-[12px] bg-paper px-4 py-3.5 text-[14px] leading-[1.6] text-ink-2 ${
-          typingAnswer ? "typing-caret" : ""
+          shownTyping ? "typing-caret" : ""
         }`}
       >
-        {answer}
+        {shownAnswer}
       </div>
 
       <div
         className={`mt-4 grid gap-3 transition-all duration-700 ${
-          showFeedback ? "translate-y-0 opacity-100" : "translate-y-2.5 opacity-0"
+          shownFeedback ? "translate-y-0 opacity-100" : "translate-y-2.5 opacity-0"
         }`}
       >
         <div className="grid grid-cols-[88px_1fr_32px] items-center gap-3 text-[13px]">
           <span className="text-ink-2">Clarity</span>
-          <ProgressBar value={showFeedback ? 80 : 0} color="blue" />
+          <ProgressBar value={shownFeedback ? 80 : 0} color="blue" />
           <span className="text-right font-mono text-[12px] text-ink">8</span>
         </div>
         <div className="grid grid-cols-[88px_1fr_32px] items-center gap-3 text-[13px]">
           <span className="text-ink-2">Structure</span>
-          <ProgressBar value={showFeedback ? 70 : 0} color="blue" />
+          <ProgressBar value={shownFeedback ? 70 : 0} color="blue" />
           <span className="text-right font-mono text-[12px] text-ink">7</span>
         </div>
         <div className="grid grid-cols-[88px_1fr_32px] items-center gap-3 text-[13px]">
           <span className="text-ink-2">Relevance</span>
-          <ProgressBar value={showFeedback ? 90 : 0} color="blue" />
+          <ProgressBar value={shownFeedback ? 90 : 0} color="blue" />
           <span className="text-right font-mono text-[12px] text-ink">9</span>
         </div>
       </div>

@@ -1,6 +1,7 @@
+import { Bot, Compass, FileText, IndianRupee, MapIcon } from "lucide-react";
 import WorkspaceLayout from "../components/layout/WorkspaceLayout";
 import AIChat from "../components/chat/AIChat";
-import { Bot, FileText, Briefcase, Compass, IndianRupee, MapIcon } from "lucide-react";
+import { Card, Eyebrow, PageTitle } from "../components/ui";
 
 const topics = [
   { label: "Resume feedback", icon: FileText },
@@ -14,20 +15,26 @@ export default function Copilot() {
   return (
     <WorkspaceLayout>
       <div className="space-y-8">
-        <div>
-          <h1 className="text-4xl font-bold text-slate-900 [font-family:'Sora',sans-serif]">
-            AI Copilot
-          </h1>
-          <p className="text-slate-500 mt-2">Your personal AI career assistant.</p>
-        </div>
+        <PageTitle
+          badge="Assistant"
+          title={
+            <>
+              AI <em className="italic text-brand">Copilot.</em>
+            </>
+          }
+          subtitle="Your personal AI career assistant."
+        />
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-10 shadow-sm">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-            <Bot size={20} />
+        <Card padding="lg">
+          <div className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-line bg-paper text-brand">
+            <Bot size={20} aria-hidden="true" />
           </div>
-          <h2 className="text-xl font-bold text-slate-800 mt-5">Ask anything about</h2>
-          <p className="mt-2 text-slate-500 text-sm">
-            The copilot on the right can help with any of these — just start typing.
+          <Eyebrow className="mt-5">Topics</Eyebrow>
+          <h2 className="mt-1.5 font-serif text-[30px] leading-tight text-ink">
+            Ask anything about your search
+          </h2>
+          <p className="mt-2 text-[14.5px] text-ink-2">
+            Open the assistant in the bottom-right corner and ask about any of these topics.
           </p>
 
           <div className="mt-7 grid gap-3 sm:grid-cols-2">
@@ -36,16 +43,18 @@ export default function Copilot() {
               return (
                 <div
                   key={t.label}
-                  className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3.5 text-sm font-medium text-slate-700"
+                  className="flex items-center gap-3 rounded-[12px] border border-line bg-paper px-4 py-3.5 text-[14px] font-medium text-ink"
                 >
-                  <Icon size={16} className="text-blue-600" />
-                  {t.label}
+                  <Icon size={16} className="shrink-0 text-brand" aria-hidden="true" />
+                  <span>{t.label}</span>
                 </div>
               );
             })}
           </div>
-        </div>
+        </Card>
       </div>
+
+      <AIChat />
     </WorkspaceLayout>
   );
 }

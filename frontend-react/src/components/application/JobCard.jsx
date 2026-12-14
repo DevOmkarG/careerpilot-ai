@@ -1,57 +1,61 @@
-import {
-  BriefcaseBusiness,
-  Calendar,
-  MapPin,
-  IndianRupee,
-  ArrowRight,
-} from "lucide-react";
+import { BriefcaseBusiness, Calendar, IndianRupee, MapPin } from "lucide-react";
+import { Badge, Select } from "../ui";
 
 export default function JobCard({ job, currentColumn, columns, onMove }) {
   return (
-    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-5 hover:border-blue-300 hover:shadow-md transition">
-      <div className="flex items-center gap-3 mb-5">
-        <div className="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center">
-          <BriefcaseBusiness size={19} className="text-blue-600" />
+    <div className="rounded-[14px] border border-line bg-paper p-4 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-ink/40 hover:shadow-[0_12px_24px_-16px_rgba(13,22,38,0.2)]">
+      <div className="mb-3.5 flex items-start justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-line bg-surface text-brand">
+            <BriefcaseBusiness size={17} aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="truncate text-[14.5px] font-semibold text-ink">{job.company}</h3>
+            <p className="truncate text-[12.5px] text-ink-2">{job.role}</p>
+          </div>
         </div>
-        <div>
-          <h3 className="font-bold text-slate-800 text-sm">{job.company}</h3>
-          <p className="text-slate-500 text-xs mt-0.5">{job.role}</p>
-        </div>
+        {job.sample && (
+          <Badge variant="surface" size="sm">
+            Sample
+          </Badge>
+        )}
       </div>
 
-      <div className="space-y-2.5 text-sm">
-        <div className="flex items-center gap-2 text-slate-500">
-          <MapPin size={14} />
-          {job.location}
-        </div>
-        <div className="flex items-center gap-2 text-slate-500">
-          <IndianRupee size={14} />
-          {job.salary}
-        </div>
-        <div className="flex items-center gap-2 text-slate-500">
-          <Calendar size={14} />
-          {job.date}
-        </div>
+      <div className="space-y-1.5 text-[12.5px] text-ink-2">
+        {job.location && (
+          <div className="flex items-center gap-2">
+            <MapPin size={13} className="shrink-0 text-muted" aria-hidden="true" />
+            <span className="truncate">{job.location}</span>
+          </div>
+        )}
+        {job.salary && (
+          <div className="flex items-center gap-2">
+            <IndianRupee size={13} className="shrink-0 text-muted" aria-hidden="true" />
+            <span className="truncate">{job.salary}</span>
+          </div>
+        )}
+        {job.date && (
+          <div className="flex items-center gap-2">
+            <Calendar size={13} className="shrink-0 text-muted" aria-hidden="true" />
+            <span className="truncate">{job.date}</span>
+          </div>
+        )}
       </div>
 
-      <div className="mt-5">
-        <select
+      <div className="mt-4">
+        <Select
+          aria-label={`Move ${job.company} status`}
           value={currentColumn}
           onChange={(e) => onMove(job.id, currentColumn, e.target.value)}
-          className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-blue-400"
+          className="py-2 text-[13px]"
         >
           {columns.map((col) => (
             <option key={col} value={col}>
               {col}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
-
-      <button className="mt-4 w-full rounded-xl bg-blue-50 border border-blue-100 py-2.5 flex items-center justify-center gap-2 text-sm font-medium text-blue-700 hover:bg-blue-100 transition">
-        <ArrowRight size={15} />
-        Update Status
-      </button>
     </div>
   );
 }

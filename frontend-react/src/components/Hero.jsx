@@ -1,47 +1,32 @@
-import { ArrowRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Button, Eyebrow } from "./ui";
 
 export default function Hero() {
+  const navigate = useNavigate();
+
   return (
-    <section className="min-h-screen flex items-center justify-center px-6">
+    <section className="flex min-h-screen items-center justify-center bg-paper px-6">
+      <div className="max-w-4xl text-center">
+        <Eyebrow dot className="mb-5">
+          AI resume analyzer
+        </Eyebrow>
 
-      <div className="max-w-5xl text-center">
-
-        <p className="text-blue-400 font-semibold mb-4">
-          AI Powered Resume Analyzer
-        </p>
-
-        <h1 className="text-6xl font-black leading-tight">
-
-          Build a Resume
-
-          <br />
-
-          Recruiters
-
-          <span className="text-blue-400">
-            {" "}Can't Ignore
-          </span>
-
+        <h1 className="font-serif text-[46px] leading-[0.98] tracking-[-0.025em] text-ink md:text-[78px]">
+          Build a resume recruiters{" "}
+          <em className="italic text-brand">can&apos;t ignore.</em>
         </h1>
 
-        <p className="mt-8 text-gray-400 text-xl">
-
-          Get ATS Score, Career Category,
-          AI Review, Missing Skills and
-          Professional Suggestions in Seconds.
-
+        <p className="mx-auto mt-6 max-w-xl text-[18px] leading-relaxed text-ink-2">
+          Get ATS score, career category, AI review, missing skills and practical suggestions in
+          seconds.
         </p>
 
-        <button className="mt-12 bg-blue-500 hover:bg-blue-600 transition px-8 py-4 rounded-2xl text-lg flex items-center gap-3 mx-auto">
-
-          Analyze Resume
-
-          <ArrowRight size={22} />
-
-        </button>
-
+        <div className="mt-9 flex justify-center">
+          <Button variant="blue" size="lg" arrow onClick={() => navigate("/upload")}>
+            Analyze Resume
+          </Button>
+        </div>
       </div>
-
     </section>
   );
 }

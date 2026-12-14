@@ -1,16 +1,7 @@
 import { useState } from "react";
 import WorkspaceLayout from "../components/layout/WorkspaceLayout";
-import AIChat from "../components/chat/AIChat";
-import {
-  Settings,
-  Moon,
-  Bell,
-  Shield,
-  Save,
-  Trash2,
-  Crown,
-  Check,
-} from "lucide-react";
+import { Bell, Check, Crown, Moon, Save, Shield, Trash2 } from "lucide-react";
+import { Button, Card, Eyebrow, Field, Input, PageTitle } from "../components/ui";
 
 export default function SettingsPage() {
   const [notifications, setNotifications] = useState(true);
@@ -20,87 +11,97 @@ export default function SettingsPage() {
   return (
     <WorkspaceLayout>
       <div className="space-y-8">
-        <div>
-          <h1 className="text-4xl font-bold text-slate-900 [font-family:'Sora',sans-serif]">
-            Settings
-          </h1>
-          <p className="text-slate-500 mt-2">Manage your CareerPilot preferences.</p>
-        </div>
+        <PageTitle
+          badge="Preferences"
+          title="Settings"
+          subtitle="Manage your CareerPilot plan, workspace preferences, and account."
+        />
 
         {/* Subscription */}
-        <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-8">
-          <div className="flex items-center justify-between flex-wrap gap-6">
+        <Card variant="highlight" padding="lg">
+          <div className="flex flex-wrap items-center justify-between gap-6">
             <div className="flex items-center gap-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600">
-                <Crown size={20} className="text-white" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-ink text-white">
+                <Crown size={19} aria-hidden="true" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-slate-800">Free plan</h2>
-                <p className="text-sm text-slate-500">3 resume analyses included</p>
+                <h2 className="font-serif text-[28px] leading-tight text-ink">Free plan</h2>
+                <p className="text-[14px] text-ink-2">3 resume analyses included</p>
               </div>
             </div>
-            <button className="px-6 py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">
-              Upgrade to Pro — ₹499/mo
-            </button>
+            <Button variant="blue" arrow>
+              Upgrade to Pro — <span className="font-serif text-[19px]">₹499</span>/mo
+            </Button>
           </div>
-          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-blue-200/60 pt-5">
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-5">
             {["Unlimited analyses", "AI cover letters", "Interview simulator"].map((f) => (
-              <span key={f} className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                <Check size={13} className="text-teal-600" />
+              <span
+                key={f}
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-2"
+              >
+                <Check size={14} className="text-green" aria-hidden="true" />
                 {f}
               </span>
             ))}
           </div>
-        </div>
+        </Card>
 
-        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-9">
-          <div className="flex items-center gap-3 mb-8">
-            <Settings size={22} className="text-blue-600" />
-            <h2 className="text-2xl font-bold text-slate-900 [font-family:'Sora',sans-serif]">
-              General
-            </h2>
+        {/* General */}
+        <Card padding="lg">
+          <Eyebrow>Workspace</Eyebrow>
+          <h2 className="mt-1.5 mb-6 font-serif text-[30px] leading-tight text-ink">General</h2>
+
+          <div className="divide-y divide-line">
+            <SettingRow
+              icon={<Bell size={18} />}
+              title="Notifications"
+              value={notifications}
+              onChange={setNotifications}
+            />
+            <SettingRow
+              icon={<Moon size={18} />}
+              title="Dark mode"
+              value={darkMode}
+              onChange={setDarkMode}
+            />
+            <SettingRow
+              icon={<Shield size={18} />}
+              title="Auto-save analysis"
+              value={autoSave}
+              onChange={setAutoSave}
+            />
           </div>
+        </Card>
 
-          <div className="space-y-6">
-            <SettingRow icon={<Bell size={19} />} title="Notifications" value={notifications} onChange={setNotifications} />
-            <SettingRow icon={<Moon size={19} />} title="Dark mode" value={darkMode} onChange={setDarkMode} />
-            <SettingRow icon={<Shield size={19} />} title="Auto-save analysis" value={autoSave} onChange={setAutoSave} />
-          </div>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-6">
-          <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-9">
-            <h2 className="text-xl font-bold text-slate-900 mb-6 [font-family:'Sora',sans-serif]">
-              Account
-            </h2>
+        <div className="grid gap-6 md:grid-cols-2">
+          <Card padding="lg">
+            <Eyebrow>Profile</Eyebrow>
+            <h2 className="mt-1.5 mb-6 font-serif text-[28px] leading-tight text-ink">Account</h2>
             <div className="space-y-4">
-              <input
-                defaultValue={localStorage.getItem("name")}
-                className="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-400 focus:bg-white transition"
-              />
-              <input
-                defaultValue="user@email.com"
-                className="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-400 focus:bg-white transition"
-              />
-              <button className="w-full rounded-xl bg-blue-600 py-3.5 text-white font-semibold flex items-center justify-center gap-2 hover:bg-blue-700 transition">
-                <Save size={17} />
+              <Field label="Name" htmlFor="settings-name">
+                <Input id="settings-name" defaultValue={localStorage.getItem("name") || ""} />
+              </Field>
+              <Field label="Email" htmlFor="settings-email">
+                <Input id="settings-email" defaultValue="user@email.com" />
+              </Field>
+              <Button variant="dark" icon={<Save size={16} />} className="w-full">
                 Save Changes
-              </button>
+              </Button>
             </div>
-          </div>
+          </Card>
 
-          <div className="rounded-2xl bg-white border border-red-100 shadow-sm p-9">
-            <h2 className="text-xl font-bold text-red-600 mb-6 [font-family:'Sora',sans-serif]">
+          <Card padding="lg" className="border-red-200">
+            <Eyebrow tone="muted">Irreversible</Eyebrow>
+            <h2 className="mt-1.5 mb-3 font-serif text-[28px] leading-tight text-red-700">
               Danger Zone
             </h2>
-            <p className="text-slate-500 leading-7 text-sm">
+            <p className="text-[14.5px] leading-relaxed text-ink-2">
               Delete all your resume history permanently. This cannot be undone.
             </p>
-            <button className="mt-7 w-full rounded-xl bg-red-50 border border-red-200 py-3.5 text-red-600 hover:bg-red-100 transition flex items-center justify-center gap-2 font-medium">
-              <Trash2 size={17} />
+            <Button variant="danger" icon={<Trash2 size={16} />} className="mt-7 w-full">
               Delete All History
-            </button>
-          </div>
+            </Button>
+          </Card>
         </div>
       </div>
     </WorkspaceLayout>
@@ -109,19 +110,25 @@ export default function SettingsPage() {
 
 function SettingRow({ icon, title, value, onChange }) {
   return (
-    <div className="flex justify-between items-center">
-      <div className="flex items-center gap-4">
-        <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
+    <div className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">
+      <div className="flex items-center gap-3.5">
+        <div className="flex h-10 w-10 items-center justify-center rounded-[12px] border border-line bg-paper text-ink">
           {icon}
         </div>
-        <span className="text-[15px] font-medium text-slate-700">{title}</span>
+        <span className="text-[15px] font-medium text-ink">{title}</span>
       </div>
       <button
+        type="button"
+        role="switch"
+        aria-checked={value}
+        aria-label={title}
         onClick={() => onChange(!value)}
-        className={`w-14 h-8 rounded-full transition ${value ? "bg-blue-600" : "bg-slate-200"}`}
+        className={`relative h-8 w-14 shrink-0 rounded-full border transition-colors cursor-pointer ${
+          value ? "border-brand bg-brand" : "border-line bg-paper-2"
+        }`}
       >
-        <div
-          className={`w-6 h-6 bg-white rounded-full shadow transition ${
+        <span
+          className={`block h-6 w-6 rounded-full bg-surface shadow-xs transition-transform ${
             value ? "translate-x-7" : "translate-x-1"
           }`}
         />

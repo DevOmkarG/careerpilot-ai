@@ -1,13 +1,10 @@
 import { useState, useEffect } from "react";
-
+import axios from "axios";
+import { Plus } from "lucide-react";
 import WorkspaceLayout from "../components/layout/WorkspaceLayout";
-import AIChat from "../components/chat/AIChat";
-
 import JobColumn from "../components/application/JobColumn";
 import AddJobModal from "../components/application/AddJobModal";
-import axios from "axios";
-
-import { Plus } from "lucide-react";
+import { Button, PageTitle } from "../components/ui";
 
 const initialJobs = {
   Applied: [
@@ -18,6 +15,7 @@ const initialJobs = {
       location: "Bangalore",
       salary: "18 LPA",
       date: "12 Jul",
+      sample: true,
     },
   ],
   Screening: [
@@ -28,6 +26,7 @@ const initialJobs = {
       location: "Hyderabad",
       salary: "22 LPA",
       date: "15 Jul",
+      sample: true,
     },
   ],
   Interview: [],
@@ -77,7 +76,7 @@ export default function ApplicationTracker() {
         };
         res.data.forEach((job) => {
           const status = job.status || "Applied";
-          grouped[status].push(job);
+          if (grouped[status]) grouped[status].push(job);
         });
         setJobs(grouped);
       } catch (err) {
@@ -87,33 +86,40 @@ export default function ApplicationTracker() {
     loadJobs();
   }, []);
 
+  const columns = Object.keys(jobs);
+
   return (
     <WorkspaceLayout>
       <div className="space-y-8">
-        <div className="flex justify-between items-center">
-          <div>
-            <h1 className="text-4xl font-bold text-slate-900 [font-family:'Sora',sans-serif]">
-              Application Tracker
-            </h1>
-            <p className="text-slate-500 mt-2">
-              Manage all your applications professionally.
-            </p>
-          </div>
-          <button
-            onClick={() => setOpen(true)}
-            className="px-6 py-3 rounded-xl bg-blue-600 text-white font-semibold flex items-center gap-2 transition hover:bg-blue-700"
-          >
-            <Plus size={18} />
-            Add Job
-          </button>
-        </div>
+        <PageTitle
+          badge="Pipeline"
+          title={
+            <>
+              Application <em className="italic text-brand">Tracker.</em>
+            </>
+          }
+          subtitle="Track every role from initial application through offer."
+          actions={
+            <Button
+              variant="blue"
+              icon={<Plus size={17} />}
+              onClick={() => setOpen(true)}
+            >
+              Add Job
+            </Button>
+          }
+        />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-5">
-          <JobColumn title="Applied" jobs={jobs.Applied} columns={Object.keys(jobs)} onMove={moveJob} />
-          <JobColumn title="Screening" jobs={jobs.Screening} columns={Object.keys(jobs)} onMove={moveJob} />
-          <JobColumn title="Interview" jobs={jobs.Interview} columns={Object.keys(jobs)} onMove={moveJob} />
-          <JobColumn title="Offer" jobs={jobs.Offer} columns={Object.keys(jobs)} onMove={moveJob} />
-          <JobColumn title="Rejected" jobs={jobs.Rejected} columns={Object.keys(jobs)} onMove={moveJob} />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 xl:grid-cols-5">
+          {columns.map((col) => (
+            <JobColumn
+              key={col}
+              title={col}
+              jobs={jobs[col]}
+              columns={columns}
+              onMove={moveJob}
+            />
+          ))}
         </div>
 
         <AddJobModal

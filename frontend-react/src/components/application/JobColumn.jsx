@@ -1,16 +1,19 @@
 import JobCard from "./JobCard";
+import { Badge, Card } from "../ui";
 
 export default function JobColumn({ title, jobs, columns, onMove }) {
   return (
-    <div className="rounded-2xl bg-white border border-slate-200 shadow-sm p-5 min-h-[600px]">
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-base font-bold text-slate-800">{title}</h2>
-        <span className="w-7 h-7 rounded-full bg-blue-50 flex items-center justify-center text-blue-700 text-sm font-semibold">
+    <Card padding="sm" className="flex min-h-[520px] flex-col">
+      <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
+        <h2 className="font-mono text-[12px] font-medium uppercase tracking-[0.08em] text-ink">
+          {title}
+        </h2>
+        <Badge variant="neutral" size="sm">
           {jobs.length}
-        </span>
+        </Badge>
       </div>
 
-      <div className="space-y-4">
+      <div className="flex-1 space-y-3">
         {jobs.map((job) => (
           <JobCard
             key={job.id}
@@ -22,9 +25,9 @@ export default function JobColumn({ title, jobs, columns, onMove }) {
         ))}
 
         {jobs.length === 0 && (
-          <p className="text-center text-xs text-slate-400 py-10">No jobs here yet</p>
+          <p className="py-10 text-center text-[13px] text-muted">No jobs here yet</p>
         )}
       </div>
-    </div>
+    </Card>
   );
 }

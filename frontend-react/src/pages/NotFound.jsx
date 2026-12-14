@@ -1,26 +1,32 @@
 import { useNavigate } from "react-router-dom";
-import { Compass, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { Button, Eyebrow, Logo } from "../components/ui";
 
 export default function NotFound() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-white px-6 text-center [font-family:'Inter',sans-serif]">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50">
-        <Compass size={26} className="text-blue-600" />
-      </div>
-      <h1 className="mt-8 text-6xl font-bold text-slate-900 [font-family:'Sora',sans-serif]">404</h1>
-      <h2 className="mt-3 text-xl font-bold text-slate-800">You've drifted off course</h2>
-      <p className="mt-2 text-slate-500 max-w-sm">
-        The page you're looking for doesn't exist or may have moved.
+    <div className="flex min-h-screen flex-col items-center justify-center bg-paper px-6 text-center font-sans text-ink">
+      <Logo />
+      <Eyebrow className="mt-10">Error 404</Eyebrow>
+      <h1 className="mt-3 font-serif text-[72px] leading-none tracking-[-0.03em] text-ink sm:text-[92px]">
+        404
+      </h1>
+      <h2 className="mt-3 font-serif text-[32px] leading-tight text-ink">
+        You&apos;ve drifted off <em className="italic text-brand">course.</em>
+      </h2>
+      <p className="mt-3 max-w-sm text-[15.5px] leading-relaxed text-ink-2">
+        The page you&apos;re looking for doesn&apos;t exist or may have moved.
       </p>
-      <button
+      <Button
+        variant="dark"
+        size="lg"
+        icon={<ArrowLeft size={16} />}
         onClick={() => navigate("/")}
-        className="mt-8 flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700 transition"
+        className="mt-8"
       >
-        <ArrowLeft size={16} />
         Back to home
-      </button>
+      </Button>
     </div>
   );
 }

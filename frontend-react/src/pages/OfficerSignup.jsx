@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
 import { Building2, Copy, Check } from "lucide-react";
+import { Alert, Button, Card, Eyebrow, Field, Input, Logo } from "../components/ui";
 
 const API = "https://careerpilot-ai-skk5.onrender.com";
 
@@ -15,7 +16,7 @@ export default function OfficerSignup() {
     college_code: "",
   });
   const [loading, setLoading] = useState(false);
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState(null);
   const [createdCode, setCreatedCode] = useState(null);
   const [copied, setCopied] = useState(false);
 
@@ -23,9 +24,9 @@ export default function OfficerSignup() {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
 
-  function showToast(msg) {
-    setToast(msg);
-    setTimeout(() => setToast(""), 2500);
+  function showToast(text, tone = "error") {
+    setToast({ text, tone });
+    setTimeout(() => setToast(null), 3000);
   }
 
   async function handleSubmit(e) {
@@ -51,146 +52,146 @@ export default function OfficerSignup() {
     setTimeout(() => setCopied(false), 2000);
   }
 
-  // Success screen — shown once, after the officer account is created
   if (createdCode) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-6 bg-slate-50 [font-family:'Inter',sans-serif]">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50">
-            <Check size={26} className="text-teal-600" />
+      <div className="flex min-h-screen items-center justify-center bg-paper px-5 py-12 font-sans text-ink">
+        <Card padding="lg" className="w-full max-w-[440px] text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[14px] border border-green/30 bg-green/10 text-green">
+            <Check size={22} />
           </div>
-          <h1 className="mt-6 text-2xl font-bold text-slate-900 [font-family:'Sora',sans-serif]">
+          <Eyebrow className="mt-6">Campus ready</Eyebrow>
+          <h1 className="mt-2 font-serif text-[38px] leading-[1.06] tracking-[-0.02em] text-ink">
             College registered!
           </h1>
-          <p className="mt-2 text-slate-500 text-sm">
-            Share this code with your students — they'll enter it during signup
-            so their resume analyses show up on your dashboard.
+          <p className="mt-2.5 text-[14.5px] leading-relaxed text-ink-2">
+            Share this code with your students — they&apos;ll enter it during signup so their
+            resume analyses show up on your dashboard.
           </p>
 
-          <div className="mt-6 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-5 py-4">
-            <span className="font-mono text-lg font-bold text-slate-800">{createdCode}</span>
+          <div className="mt-6 flex items-center justify-between rounded-[12px] border border-line bg-paper px-4 py-3.5">
+            <span className="font-mono text-[18px] font-medium text-ink">{createdCode}</span>
             <button
+              type="button"
               onClick={copyCode}
-              className="flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13px] font-medium text-blue-ink hover:bg-paper-2 cursor-pointer"
             >
-              <Copy size={15} />
+              <Copy size={14} />
               {copied ? "Copied!" : "Copy"}
             </button>
           </div>
 
-          <button
-            onClick={() => navigate("/login")}
-            className="mt-7 w-full rounded-xl bg-blue-600 py-3.5 text-sm font-semibold text-white hover:bg-blue-700 transition"
-          >
+          <Button variant="blue" arrow onClick={() => navigate("/login")} className="mt-7 w-full">
             Go to login
-          </button>
-        </div>
+          </Button>
+        </Card>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-6 bg-slate-50 [font-family:'Inter',sans-serif]">
-      {toast && (
-        <div className="fixed top-8 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-5 py-3 rounded-xl shadow-lg z-50">
-          {toast}
-        </div>
-      )}
-
-      <div className="w-full max-w-md">
-        <div className="mb-8 flex flex-col items-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600">
-            <Building2 size={22} className="text-white" />
+    <div className="flex min-h-screen flex-col justify-center bg-paper px-5 py-12 font-sans text-ink">
+      <div className="mx-auto w-full max-w-[460px]">
+        <div className="mb-8 flex flex-col items-center text-center">
+          <Link to="/" aria-label="Back to CareerPilot home">
+            <Logo />
+          </Link>
+          <div className="mt-6 flex h-11 w-11 items-center justify-center rounded-[12px] border border-line bg-surface text-ink">
+            <Building2 size={19} aria-hidden="true" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold text-slate-900 [font-family:'Sora',sans-serif]">
-            Register your college
+          <Eyebrow className="mt-4">Campus</Eyebrow>
+          <h1 className="mt-2 font-serif text-[42px] leading-[1.04] tracking-[-0.02em] text-ink">
+            Register your <em className="italic text-brand">college.</em>
           </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
+          <p className="mt-2 text-[15px] text-ink-2">
             For placement officers &amp; training coordinators
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <Card padding="lg">
+          {toast && (
+            <Alert tone={toast.tone} className="mb-5">
+              {toast.text}
+            </Alert>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">Your name</label>
-              <input
+            <Field label="Your name" htmlFor="officer-name">
+              <Input
+                id="officer-name"
                 name="name"
                 value={form.name}
                 onChange={handleChange}
                 required
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none focus:border-blue-400 focus:bg-white transition"
               />
-            </div>
+            </Field>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">Work email</label>
-              <input
+            <Field label="Work email" htmlFor="officer-email">
+              <Input
+                id="officer-email"
                 type="email"
                 name="email"
                 value={form.email}
                 onChange={handleChange}
                 required
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none focus:border-blue-400 focus:bg-white transition"
               />
-            </div>
+            </Field>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">Password</label>
-              <input
+            <Field label="Password" htmlFor="officer-password">
+              <Input
+                id="officer-password"
                 type="password"
                 name="password"
                 value={form.password}
                 onChange={handleChange}
                 required
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none focus:border-blue-400 focus:bg-white transition"
               />
-            </div>
+            </Field>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">College name</label>
-              <input
+            <Field label="College name" htmlFor="officer-college">
+              <Input
+                id="officer-college"
                 name="college_name"
-                placeholder="e.g. ICEEM College"className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none focus:border-blue-400 focus:bg-white transition"
+                placeholder="e.g. ICEEM College"
                 value={form.college_name}
                 onChange={handleChange}
                 required
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none focus:border-blue-400 focus:bg-white transition"
               />
-            </div>
+            </Field>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                Choose a college code
-              </label>
-              <input
+            <Field
+              label="Choose a college code"
+              htmlFor="officer-code"
+              hint="Students will enter this code during signup to join your college."
+            >
+              <Input
+                id="officer-code"
                 name="college_code"
                 placeholder="e.g. ICEEM2026"
                 value={form.college_code}
                 onChange={handleChange}
                 required
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none focus:border-blue-400 focus:bg-white transition font-mono"
+                className="font-mono"
               />
-              <p className="mt-1.5 text-xs text-slate-400">
-                Students will enter this code during signup to join your college.
-              </p>
-            </div>
+            </Field>
 
-            <button
+            <Button
+              type="submit"
+              variant="blue"
+              arrow={!loading}
               disabled={loading}
-              className="w-full rounded-xl bg-blue-600 py-3.5 text-sm font-semibold text-white hover:bg-blue-700 transition disabled:opacity-60"
+              className="mt-2 w-full"
             >
-              {loading ? "Creating..." : "Register college"}
-            </button>
+              {loading ? "Creating…" : "Register college"}
+            </Button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-500">
+          <p className="mt-6 border-t border-line pt-5 text-center text-[14px] text-ink-2">
             Already registered?{" "}
-            <Link to="/login" className="font-semibold text-blue-600 hover:text-blue-700">
+            <Link to="/login" className="font-medium text-blue-ink hover:underline">
               Log in
             </Link>
           </p>
-        </div>
+        </Card>
       </div>
     </div>
   );

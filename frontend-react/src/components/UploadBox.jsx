@@ -3,16 +3,19 @@ import { useState } from "react";
 import { uploadResume } from "../services/api";
 import { useNavigate } from "react-router-dom";
 import AIProcessing from "./AIProcessing";
+import { Alert, Button, Card, Eyebrow } from "./ui";
 
 export default function UploadBox() {
   const navigate = useNavigate();
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
+  const [error, setError] = useState("");
 
   function handleFile(e) {
     if (!e.target.files.length) return;
     setFile(e.target.files[0]);
+    setError("");
   }
 
   function handleDrop(e) {
@@ -20,22 +23,24 @@ export default function UploadBox() {
     setDragActive(false);
     if (e.dataTransfer.files.length) {
       setFile(e.dataTransfer.files[0]);
+      setError("");
     }
   }
 
   async function handleAnalyze() {
     if (!file) {
-      alert("Select your resume first.");
+      setError("Select your resume first.");
       return;
     }
     try {
+      setError("");
       setLoading(true);
       const data = await uploadResume(file);
       localStorage.setItem("resumeAnalysis", JSON.stringify(data));
       navigate("/dashboard", { state: data });
     } catch (err) {
       console.error(err);
-      alert("Couldn't reach the server. Try again.");
+      setError("Couldn't reach the server. Try again.");
     } finally {
       setLoading(false);
     }
@@ -44,22 +49,28 @@ export default function UploadBox() {
   return (
     <>
       {loading && <AIProcessing />}
-      <section className="px-6 pb-32">
-        <div className="mx-auto max-w-4xl">
-          <div className="rounded-2xl border border-white/[0.06] bg-[#111827] p-10">
-            <div className="flex justify-center">
-              <div className="flex h-20 w-20 items-center justify-center rounded-full border border-amber-500/20 bg-amber-500/10">
-                <Sparkles size={32} className="text-amber-400" />
+      <section className="px-5 pb-24">
+        <div className="mx-auto max-w-3xl">
+          <Card padding="lg">
+            <div className="flex flex-col items-center text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-[14px] border border-line bg-paper text-brand">
+                <Sparkles size={24} aria-hidden="true" />
               </div>
+              <Eyebrow className="mt-5">Resume analyzer</Eyebrow>
+              <h2 className="mt-2 font-serif text-[36px] leading-tight text-ink">
+                AI resume analyzer
+              </h2>
+              <p className="mt-2 max-w-md text-[15px] text-ink-2">
+                Upload your resume and CareerPilot will score your ATS match, skills, and career
+                fit.
+              </p>
             </div>
 
-            <h2 className="mt-7 text-center text-3xl font-bold text-gray-50">
-              AI resume analyzer
-            </h2>
-            <p className="mx-auto mt-3 max-w-md text-center text-gray-500">
-              Upload your resume and CareerPilot will score your ATS match, skills, and
-              career fit.
-            </p>
+            {error && (
+              <Alert tone="error" className="mt-6" onDismiss={() => setError("")}>
+                {error}
+              </Alert>
+            )}
 
             <label
               onDrop={handleDrop}
@@ -68,39 +79,37 @@ export default function UploadBox() {
                 setDragActive(true);
               }}
               onDragLeave={() => setDragActive(false)}
-              className={`mt-9 block cursor-pointer rounded-2xl border-2 border-dashed p-12 transition ${
+              className={`mt-7 block cursor-pointer rounded-[16px] border-2 border-dashed p-10 text-center transition-colors ${
                 dragActive
-                  ? "border-amber-400 bg-amber-500/5"
-                  : "border-white/10 hover:border-amber-500/30"
+                  ? "border-brand bg-brand/5"
+                  : "border-line bg-paper/60 hover:border-brand/50"
               }`}
             >
-              <input
-                type="file"
-                accept=".pdf,.doc,.docx"
-                className="hidden"
-                onChange={handleFile}
-              />
+              <input type="file" accept=".pdf,.doc,.docx" className="hidden" onChange={handleFile} />
               <div className="flex flex-col items-center">
-                <UploadCloud size={48} className="text-gray-500" />
-                <h3 className="mt-5 text-lg font-medium text-gray-300">
+                <UploadCloud size={40} className="text-muted" aria-hidden="true" />
+                <h3 className="mt-4 text-[16px] font-medium text-ink">
                   {file ? file.name : "Click or drop your resume here"}
                 </h3>
-                <p className="mt-2 text-sm text-gray-600">PDF · DOC · DOCX</p>
+                <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                  PDF · DOC · DOCX
+                </p>
               </div>
             </label>
 
             {file && (
-              <div className="mt-5 flex items-center justify-between rounded-xl border border-teal-500/20 bg-teal-500/[0.06] p-4">
-                <div className="flex items-center gap-3 overflow-hidden">
-                  <FileText size={18} className="flex-shrink-0 text-teal-400" />
+              <div className="mt-5 flex items-center justify-between rounded-[12px] border border-green/30 bg-green/10 p-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  <FileText size={18} className="shrink-0 text-green" aria-hidden="true" />
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-gray-100">{file.name}</p>
-                    <p className="text-xs text-gray-500">Ready for analysis</p>
+                    <p className="truncate text-[14px] font-medium text-ink">{file.name}</p>
+                    <p className="text-[12px] text-muted">Ready for analysis</p>
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setFile(null)}
-                  className="flex-shrink-0 rounded-lg p-1.5 text-gray-500 hover:bg-white/5 hover:text-gray-300"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-ink cursor-pointer"
                   aria-label="Remove file"
                 >
                   <X size={16} />
@@ -108,14 +117,17 @@ export default function UploadBox() {
               </div>
             )}
 
-            <button
-              onClick={handleAnalyze}
+            <Button
+              variant="blue"
+              size="lg"
+              arrow={!loading}
               disabled={loading}
-              className="mt-8 w-full rounded-xl bg-amber-500 py-4 text-base font-semibold text-[#0B0F17] transition hover:bg-amber-400 disabled:opacity-70"
+              onClick={handleAnalyze}
+              className="mt-6 w-full"
             >
               {loading ? "CareerPilot is thinking…" : "Analyze with AI"}
-            </button>
-          </div>
+            </Button>
+          </Card>
         </div>
       </section>
     </>

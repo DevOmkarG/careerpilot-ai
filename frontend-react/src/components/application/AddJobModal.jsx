@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X } from "lucide-react";
+import { Button, Field, Input, Modal } from "../ui";
 
 export default function AddJobModal({ open, onClose, onSave }) {
   const [form, setForm] = useState({
@@ -9,8 +9,6 @@ export default function AddJobModal({ open, onClose, onSave }) {
     salary: "",
     date: "",
   });
-
-  if (!open) return null;
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -23,75 +21,75 @@ export default function AddJobModal({ open, onClose, onSave }) {
   }
 
   return (
-    <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 px-4">
-      <div className="w-full max-w-xl rounded-2xl bg-white border border-slate-200 shadow-xl p-8">
-        <div className="flex justify-between items-center mb-7">
-          <h2 className="text-xl font-bold text-slate-900 [font-family:'Sora',sans-serif]">
-            Add Job
-          </h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
-            <X size={20} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <input
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Add application"
+      description="Save a role to your Applied column."
+      maxWidth="max-w-lg"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Field label="Company" htmlFor="job-company">
+          <Input
+            id="job-company"
             name="company"
-            placeholder="Company"
+            placeholder="e.g. Stripe"
             value={form.company}
             onChange={handleChange}
-            className="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-400 focus:bg-white transition"
             required
           />
-          <input
+        </Field>
+        <Field label="Role" htmlFor="job-role">
+          <Input
+            id="job-role"
             name="role"
-            placeholder="Role"
+            placeholder="e.g. Frontend Engineer"
             value={form.role}
             onChange={handleChange}
-            className="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-400 focus:bg-white transition"
             required
           />
-          <input
-            name="location"
-            placeholder="Location"
-            value={form.location}
-            onChange={handleChange}
-            className="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-400 focus:bg-white transition"
-            required
-          />
-          <input
-            name="salary"
-            placeholder="Salary"
-            value={form.salary}
-            onChange={handleChange}
-            className="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-400 focus:bg-white transition"
-          />
-          <input
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Location" htmlFor="job-location">
+            <Input
+              id="job-location"
+              name="location"
+              placeholder="e.g. Bangalore"
+              value={form.location}
+              onChange={handleChange}
+              required
+            />
+          </Field>
+          <Field label="Compensation" htmlFor="job-salary">
+            <Input
+              id="job-salary"
+              name="salary"
+              placeholder="e.g. 18 LPA"
+              value={form.salary}
+              onChange={handleChange}
+            />
+          </Field>
+        </div>
+        <Field label="Applied date" htmlFor="job-date">
+          <Input
+            id="job-date"
             name="date"
             type="date"
             value={form.date}
             onChange={handleChange}
-            className="w-full rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-400 focus:bg-white transition"
             required
           />
+        </Field>
 
-          <div className="flex justify-end gap-3 pt-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-5 py-3 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50 transition"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-5 py-3 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition"
-            >
-              Save Job
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex justify-end gap-2.5 pt-3">
+          <Button variant="line" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="blue">
+            Save Job
+          </Button>
+        </div>
+      </form>
+    </Modal>
   );
 }
