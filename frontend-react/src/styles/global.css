@@ -13,7 +13,7 @@
   --green: #1f9d63;
   --white: #ffffff;
 
-  --serif: "Instrument Serif", Georgia, serif;
+  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --sans: "Geist Sans", "Geist", system-ui, sans-serif;
   --mono: "Geist Mono", ui-monospace, monospace;
 }
@@ -31,7 +31,7 @@
   --color-green: #1f9d63;
   --color-surface: #ffffff;
 
-  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-sans: "Geist Sans", "Geist", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
 

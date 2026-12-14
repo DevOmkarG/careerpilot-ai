@@ -1,7 +1,7 @@
 import { useState } from "react";
 import WorkspaceLayout from "../components/layout/WorkspaceLayout";
 import { Bell, Check, Crown, Moon, Save, Shield, Trash2 } from "lucide-react";
-import { Button, Card, Eyebrow, Field, Input, PageTitle } from "../components/ui";
+import { Button, Card, Eyebrow, Field, Input, PageTitle, Rupee } from "../components/ui";
 
 export default function SettingsPage() {
   const [notifications, setNotifications] = useState(true);
@@ -30,7 +30,11 @@ export default function SettingsPage() {
               </div>
             </div>
             <Button variant="blue" arrow>
-              Upgrade to Pro — <span className="font-serif text-[19px]">₹499</span>/mo
+              Upgrade to Pro —{" "}
+              <span className="font-serif text-[19px]">
+                <Rupee />499
+              </span>
+              /mo
             </Button>
           </div>
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-5">

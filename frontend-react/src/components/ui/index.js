@@ -10,6 +10,7 @@ export { default as Modal } from "./Modal";
 export { default as PageTitle } from "./PageTitle";
 export { default as ProgressBar } from "./ProgressBar";
 export { default as Reveal } from "./Reveal";
+export { default as Rupee } from "./Rupee";
 export { default as ScoreRing } from "./ScoreRing";
 export { default as SectionHeader } from "./SectionHeader";
 export { default as SectionTitle } from "./SectionTitle";

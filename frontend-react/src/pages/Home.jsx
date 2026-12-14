@@ -11,6 +11,7 @@ import {
   Eyebrow,
   ProgressBar,
   Reveal,
+  Rupee,
   ScoreRing,
   SectionHeader,
 } from "../components/ui";
@@ -599,7 +600,14 @@ export default function Home() {
                         p.price === "Custom" ? "text-[52px]" : "text-[64px]"
                       }`}
                     >
-                      {p.price}
+                      {p.price.startsWith("₹") ? (
+                        <>
+                          <Rupee />
+                          {p.price.slice(1)}
+                        </>
+                      ) : (
+                        p.price
+                      )}
                     </span>
                     <span className="text-[14px] text-muted">{p.period}</span>
                   </div>
