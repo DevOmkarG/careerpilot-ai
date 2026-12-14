@@ -5,12 +5,9 @@ import axios from "axios";
 
 const API = "https://careerpilot-ai-skk5.onrender.com";
 
-// Drop this anywhere (e.g. WorkspaceLayout header). It reads the user's
-// remaining free analyses from the backend and shows an upgrade nudge
-// once they run low. Falls back gracefully if the endpoint isn't wired yet.
 export default function TokenBadge() {
   const navigate = useNavigate();
-  const [tokens, setTokens] = useState(null); // { used, limit, plan }
+  const [tokens, setTokens] = useState(null);
 
   useEffect(() => {
     async function loadUsage() {
@@ -18,9 +15,8 @@ export default function TokenBadge() {
         const res = await axios.get(`${API}/me/usage`, {
           headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
         });
-        setTokens(res.data); // expected: { used: 1, limit: 3, plan: "free" }
-      } catch (err) {
-        // Backend not wired yet — show a safe default instead of breaking the UI
+        setTokens(res.data);
+      } catch {
         setTokens({ used: 0, limit: 3, plan: "free" });
       }
     }
@@ -31,9 +27,9 @@ export default function TokenBadge() {
 
   if (tokens.plan === "pro") {
     return (
-      <div className="flex items-center gap-1.5 rounded-full bg-amber-50 px-3.5 py-1.5 text-xs font-semibold text-amber-700">
-        <Crown size={13} />
-        Pro plan
+      <div className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-amber/40 bg-amber/15 px-3.5 py-1 text-[12px] font-medium text-ink">
+        <Crown size={13} className="text-amber" aria-hidden="true" />
+        <span>Pro plan</span>
       </div>
     );
   }
@@ -43,15 +39,18 @@ export default function TokenBadge() {
 
   return (
     <button
+      type="button"
       onClick={() => navigate("/settings")}
-      className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3.5 py-1 text-[12px] font-medium transition-colors cursor-pointer ${
         isLow
-          ? "bg-red-50 text-red-600 hover:bg-red-100"
-          : "bg-blue-50 text-blue-700 hover:bg-blue-100"
+          ? "border-amber/50 bg-amber/15 text-ink hover:bg-amber/25"
+          : "border-brand/25 bg-brand/10 text-blue-ink hover:bg-brand/15"
       }`}
     >
-      <Zap size={13} />
-      {remaining} free {remaining === 1 ? "analysis" : "analyses"} left
+      <Zap size={13} aria-hidden="true" />
+      <span>
+        {remaining} free {remaining === 1 ? "analysis" : "analyses"} left
+      </span>
     </button>
   );
 }

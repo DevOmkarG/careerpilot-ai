@@ -1,57 +1,18 @@
-import CountUp from "react-countup";
+import Card from "./Card";
 
-export default function StatCard({
-
-icon,
-
-title,
-
-value,
-
-color="text-cyan-400",
-
-}){
-
-return(
-
-<div className="rounded-3xl bg-[#111827] border border-white/10 p-8">
-
-<div className={color}>
-
-{icon}
-
-</div>
-
-<p className="text-gray-400 mt-6">
-
-{title}
-
-</p>
-
-<h2 className="text-5xl font-black mt-3">
-
-{
-
-typeof value==="number"
-
-?
-
-<CountUp
-
-end={value}
-
-/>
-
-:
-
-value
-
-}
-
-</h2>
-
-</div>
-
-);
-
+export default function StatCard({ icon, title, value, hint, className = "" }) {
+  return (
+    <Card className={className}>
+      <div className="flex items-center justify-between gap-3">
+        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+          {title}
+        </span>
+        {icon && <span className="text-ink-2">{icon}</span>}
+      </div>
+      <div className="mt-3 font-serif text-[44px] leading-none tracking-[-0.02em] text-ink tabular-nums">
+        {value}
+      </div>
+      {hint && <p className="mt-2 text-[13px] text-muted">{hint}</p>}
+    </Card>
+  );
 }

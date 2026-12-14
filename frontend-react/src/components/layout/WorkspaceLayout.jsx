@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   FileText,
@@ -11,12 +11,14 @@ import {
   Wrench,
   User,
   Settings,
-  Compass,
   ChevronLeft,
   ChevronRight,
   LogOut,
+  Menu,
+  X,
 } from "lucide-react";
 import TokenBadge from "../subscription/TokenBadge";
+import Logo from "../ui/Logo";
 
 const navItems = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -32,6 +34,7 @@ const navItems = [
 export default function WorkspaceLayout({ children, rightPanel }) {
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const name = typeof window !== "undefined" ? localStorage.getItem("name") : null;
 
   function logout() {
@@ -40,106 +43,154 @@ export default function WorkspaceLayout({ children, rightPanel }) {
     navigate("/login");
   }
 
-  return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900 [font-family:'Inter',sans-serif]">
-      {/* Sidebar */}
-      <aside
-        className={`sticky top-0 flex h-screen flex-col border-r border-slate-200 bg-white transition-all ${
-          collapsed ? "w-20" : "w-64"
-        }`}
-      >
-        <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-5">
-          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-blue-600">
-            <Compass size={18} className="text-white" />
-          </div>
-          {!collapsed && (
-            <span className="text-[15px] font-bold text-slate-900 [font-family:'Sora',sans-serif]">
-              CareerPilot
-            </span>
-          )}
-        </div>
+  const navLinkClass = ({ isActive }) =>
+    `flex min-h-[44px] items-center gap-3 rounded-[12px] border px-3 py-2 text-[14px] font-medium transition-colors ${
+      isActive
+        ? "border-line bg-paper-2 text-ink"
+        : "border-transparent text-ink-2 hover:bg-paper hover:text-ink"
+    }`;
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                    isActive
-                      ? "bg-blue-50 text-blue-700"
-                      : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
-                  }`
-                }
-              >
-                <Icon size={18} className="flex-shrink-0" />
-                {!collapsed && <span>{item.label}</span>}
-              </NavLink>
-            );
-          })}
-        </nav>
-
-        <div className="border-t border-slate-100 px-3 py-4 space-y-1">
-          <NavLink
-            to="/profile"
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                isActive ? "bg-blue-50 text-blue-700" : "text-slate-500 hover:bg-slate-50"
-              }`
-            }
-          >
-            <User size={18} />
-            {!collapsed && <span>Profile</span>}
-          </NavLink>
-          <NavLink
-            to="/settings"
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                isActive ? "bg-blue-50 text-blue-700" : "text-slate-500 hover:bg-slate-50"
-              }`
-            }
-          >
-            <Settings size={18} />
-            {!collapsed && <span>Settings</span>}
-          </NavLink>
+  const sidebarBody = (isMobile = false) => (
+    <>
+      <div className="flex h-[68px] items-center justify-between border-b border-line px-4">
+        <Link
+          to="/dashboard"
+          className="overflow-hidden"
+          onClick={() => isMobile && setMobileOpen(false)}
+        >
+          <Logo subtitle={null} compact={!isMobile && collapsed} />
+        </Link>
+        {isMobile && (
           <button
-            onClick={logout}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-500 transition hover:bg-red-50 hover:text-red-600"
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close sidebar"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-muted hover:bg-paper-2 hover:text-ink cursor-pointer"
           >
-            <LogOut size={18} />
-            {!collapsed && <span>Log out</span>}
+            <X size={18} />
           </button>
-        </div>
+        )}
+      </div>
 
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Workspace">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              title={!isMobile && collapsed ? item.label : undefined}
+              onClick={() => isMobile && setMobileOpen(false)}
+              className={navLinkClass}
+            >
+              <Icon size={18} className="shrink-0" />
+              {(isMobile || !collapsed) && <span className="truncate">{item.label}</span>}
+            </NavLink>
+          );
+        })}
+      </nav>
+
+      <div className="space-y-1 border-t border-line px-3 py-3">
+        <NavLink
+          to="/profile"
+          title={!isMobile && collapsed ? "Profile" : undefined}
+          onClick={() => isMobile && setMobileOpen(false)}
+          className={navLinkClass}
+        >
+          <User size={18} className="shrink-0" />
+          {(isMobile || !collapsed) && <span>Profile</span>}
+        </NavLink>
+        <NavLink
+          to="/settings"
+          title={!isMobile && collapsed ? "Settings" : undefined}
+          onClick={() => isMobile && setMobileOpen(false)}
+          className={navLinkClass}
+        >
+          <Settings size={18} className="shrink-0" />
+          {(isMobile || !collapsed) && <span>Settings</span>}
+        </NavLink>
         <button
-          onClick={() => setCollapsed(!collapsed)}
-          className="flex items-center justify-center border-t border-slate-100 py-3 text-slate-400 hover:bg-slate-50 hover:text-slate-600"
+          type="button"
+          onClick={logout}
+          title={!isMobile && collapsed ? "Log out" : undefined}
+          className="flex min-h-[44px] w-full items-center gap-3 rounded-[12px] border border-transparent px-3 py-2 text-[14px] font-medium text-ink-2 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-700 cursor-pointer"
+        >
+          <LogOut size={18} className="shrink-0" />
+          {(isMobile || !collapsed) && <span>Log out</span>}
+        </button>
+      </div>
+
+      {!isMobile && (
+        <button
+          type="button"
+          onClick={() => setCollapsed((c) => !c)}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="flex min-h-[44px] items-center justify-center border-t border-line text-muted transition-colors hover:bg-paper hover:text-ink cursor-pointer"
         >
           {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
         </button>
+      )}
+    </>
+  );
+
+  return (
+    <div className="flex min-h-screen bg-paper text-ink font-sans">
+      {/* Desktop sidebar */}
+      <aside
+        className={`sticky top-0 hidden h-screen shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-200 md:flex ${
+          collapsed ? "w-[74px]" : "w-64"
+        }`}
+      >
+        {sidebarBody(false)}
       </aside>
 
+      {/* Mobile sidebar drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 flex md:hidden">
+          <div
+            className="fixed inset-0 bg-ink/40 backdrop-blur-[2px]"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-line bg-surface">
+            {sidebarBody(true)}
+          </aside>
+        </div>
+      )}
+
       {/* Main column */}
-      <div className="flex flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-slate-200 bg-white px-8 py-4">
-          <div />
-          <div className="flex items-center gap-4">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-line bg-paper/90 px-4 backdrop-blur-md sm:px-8">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open navigation menu"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-ink md:hidden cursor-pointer"
+            >
+              <Menu size={18} />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-3">
             <TokenBadge />
-            <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 px-3 py-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
+            <Link
+              to="/profile"
+              className="flex min-h-[40px] items-center gap-2.5 rounded-full border border-line bg-surface py-1 pl-1.5 pr-3.5 transition-colors hover:bg-paper-2"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-[12px] font-semibold text-white">
                 {(name || "G")[0].toUpperCase()}
-              </div>
-              <span className="text-sm font-medium text-slate-700">{name || "Guest"}</span>
-            </div>
+              </span>
+              <span className="max-w-[120px] truncate text-[13.5px] font-medium text-ink">
+                {name || "Guest"}
+              </span>
+            </Link>
           </div>
         </header>
 
-        <div className="flex flex-1 gap-6 p-8">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-1 gap-6 p-4 sm:p-6 lg:p-8">
           <main className="min-w-0 flex-1">{children}</main>
           {rightPanel && (
-            <aside className="hidden w-[340px] flex-shrink-0 lg:block">{rightPanel}</aside>
+            <aside className="hidden w-[340px] shrink-0 lg:block">{rightPanel}</aside>
           )}
         </div>
       </div>
